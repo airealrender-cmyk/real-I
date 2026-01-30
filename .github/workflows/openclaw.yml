@@ -1,0 +1,35 @@
+name: Run OpenClaw
+
+on:
+  workflow_dispatch:
+
+jobs:
+  openclaw:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Enable corepack
+        run: corepack enable
+
+      - name: Install dependencies
+        run: pnpm install
+
+      - name: Build OpenClaw
+        run: pnpm build
+
+      - name: Start OpenClaw
+        env:
+          PORT: 8080
+          SETUP_PASSWORD: ${{ secrets.SETUP_PASSWORD }}
+          OPENCLAW_GATEWAY_TOKEN: ${{ secrets.OPENCLAW_GATEWAY_TOKEN }}
+        run: |
+          node dist/entry.js
